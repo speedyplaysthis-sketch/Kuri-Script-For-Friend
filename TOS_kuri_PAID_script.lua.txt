@@ -1,0 +1,108 @@
+-- TOS kuri PAID script for Muscle Legends
+-- Features: Auto Fast Punch (Rock), Auto Reirth, GUI
+
+local library = {}
+function library:CreateWindow(name)
+    local ScreenGui = Instance.new("ScreenGui")
+    local Frame = Instance.new("Frame")
+    local Title = Instance.new("TextLabel")
+    local AutoPunch = Instance.new("TextButton")
+    local AutoRebirth = Instance.new("TextButton")
+    local Info = Instance.new("TextLabel")
+
+    ScreenGui.Name = name
+    ScreenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    Frame.Parent = ScreenGui
+    Frame.Size = UDim2.new(0, 300, 0, 230)
+    Frame.Position = UDim2.new(0.5, -150, 0.5, -115)
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Frame.BorderSizePixel = 2
+
+    Title.Parent = Frame
+    Title.Size = UDim2.new(1, 0, 0.2, 0)
+    Title.Position = UDim2.new(0, 0, 0, 0)
+    Title.Text = name
+    Title.BackgroundTransparency = 1
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextScaled = true
+
+    Info.Parent = Frame
+    Info.Size = UDim2.new(1, 0, 0.2, 0)
+    Info.Position = UDim2.new(0, 0, 0.8, 0)
+    Info.Text = "by kuri | Essential Muscle Legends script"
+    Info.BackgroundTransparency = 1
+    Info.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Info.TextScaled = true
+
+    AutoPunch.Parent = Frame
+    AutoPunch.Size = UDim2.new(0.8, 0, 0.2, 0)
+    AutoPunch.Position = UDim2.new(0.1, 0, 0.25, 0)
+    AutoPunch.Text = "Auto Fast Punch (Rock): OFF"
+    AutoPunch.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+    AutoPunch.TextColor3 = Color3.fromRGB(255, 255, 255)
+    AutoPunch.TextScaled = true
+
+    AutoRebirth.Parent = Frame
+    AutoRebirth.Size = UDim2.new(0.8, 0, 0.2, 0)
+    AutoRebirth.Position = UDim2.new(0.1, 0, 0.5, 0)
+    AutoRebirth.Text = "Auto Rebirth: OFF"
+    AutoRebirth.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+    AutoRebirth.TextColor3 = Color3.fromRGB(255, 255, 255)
+    AutoRebirth.TextScaled = true
+
+    return {
+        AutoPunch = AutoPunch,
+        AutoRebirth = AutoRebirth,
+        ScreenGui = ScreenGui
+    }
+end
+
+local gui = library:CreateWindow("TOS kuri PAID script")
+
+-- Feature toggles
+local autoPunchEnabled = false
+local autoRebirthEnabled = false
+
+-- Auto Fast Punch (Rock)
+gui.AutoPunch.MouseButton1Click:Connect(function()
+    autoPunchEnabled = not autoPunchEnabled
+    gui.AutoPunch.Text = "Auto Fast Punch (Rock): " .. (autoPunchEnabled and "ON" or "OFF")
+end)
+
+spawn(function()
+    while true do
+        if autoPunchEnabled then
+            -- Find nearest rock and punch
+            local player = game.Players.LocalPlayer
+            local char = player.Character or player.CharacterAdded:Wait()
+            for _,obj in pairs(workspace:GetChildren()) do
+                if obj.Name:lower():find("rock") and obj:FindFirstChild("Hit") then
+                    -- TP to rock (optional: uncomment next line for auto teleport)
+                    -- char:MoveTo(obj.Position)
+                    game:GetService("ReplicatedStorage").RemoteEvent:FireServer("PunchRock", obj)
+                end
+            end
+        end
+        wait(0.25)
+    end
+end)
+
+-- Auto Rebirth
+gui.AutoRebirth.MouseButton1Click:Connect(function()
+    autoRebirthEnabled = not autoRebirthEnabled
+    gui.AutoRebirth.Text = "Auto Rebirth: " .. (autoRebirthEnabled and "ON" or "OFF")
+end)
+
+spawn(function()
+    while true do
+        if autoRebirthEnabled then
+            game:GetService("ReplicatedStorage").RemoteEvent:FireServer("Rebirth")
+        end
+        wait(2)
+    end
+end)
+
+-- Other essential features can be added below (stat farm, auto collect gems, etc.)
+-- Let me know if you want more features!
+
+-- END OF SCRIPT
